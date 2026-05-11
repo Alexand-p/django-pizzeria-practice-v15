@@ -427,3 +427,32 @@ th {
         align-items: flex-start;
     }
 }
+.stats-grid-four {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.wide-card {
+    max-width: none;
+    margin-bottom: 28px;
+}
+
+.chart-box {
+    position: relative;
+    min-height: 340px;
+}
+
+.chart-box canvas {
+    max-height: 380px;
+}
+
+@media (max-width: 1100px) {
+    .stats-grid-four {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .stats-grid-four {
+        grid-template-columns: 1fr;
+    }
+}

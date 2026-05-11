@@ -2,14 +2,17 @@
 Views for the pizzeria application.
 """
 
+import statistics
+from collections import defaultdict
+
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
-from django.db.models import Q, Sum
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EmployeeRegistrationForm
-from .models import EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
+from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
 
 
 def home(request):
@@ -166,3 +169,94 @@ def employee_orders(request):
     )
 
     return render(request, "pizzeria/employee_orders.html", {"orders": orders})
+
+
+def is_superuser(user):
+    return user.is_authenticated and user.is_superuser
+
+
+@login_required
+@user_passes_test(is_superuser)
+def statistics_dashboard(request):
+    """
+    Statistics dashboard for superuser.
+    """
+    orders = (
+        Order.objects
+        .select_related("client", "courier")
+        .prefetch_related("items__pizza")
+        .all()
+    )
+
+    pizzas_count = Pizza.objects.count()
+    clients_count = Client.objects.count()
+    couriers_count = Courier.objects.count()
+    orders_count = orders.count()
+
+    order_totals = [order.total_price for order in orders]
+    total_sales = sum(order_totals)
+
+    if order_totals:
+        average_order = round(total_sales / len(order_totals), 2)
+        median_order = statistics.median(order_totals)
+
+        try:
+            mode_order = statistics.mode(order_totals)
+        except statistics.StatisticsError:
+            mode_order = "Нет единственной моды"
+    else:
+        average_order = 0
+        median_order = 0
+        mode_order = 0
+
+    client_stats = []
+    for client in Client.objects.all():
+        client_orders = orders.filter(client=client)
+        client_total = sum(order.total_price for order in client_orders)
+
+        client_stats.append(
+            {
+                "client": client,
+                "orders_count": client_orders.count(),
+                "total_sum": client_total,
+            }
+        )
+
+    courier_stats = []
+    for courier in Courier.objects.all():
+        courier_orders = orders.filter(courier=courier)
+        courier_total = sum(order.total_price for order in courier_orders)
+
+        courier_stats.append(
+            {
+                "courier": courier,
+                "orders_count": courier_orders.count(),
+                "total_sum": courier_total,
+            }
+        )
+
+    revenue_by_date = defaultdict(float)
+
+    for order in orders:
+        date_label = order.sale_date.strftime("%d/%m/%Y")
+        revenue_by_date[date_label] += float(order.total_price)
+
+    chart_labels = list(revenue_by_date.keys())
+    chart_values = list(revenue_by_date.values())
+
+    context = {
+        "pizzas_count": pizzas_count,
+        "clients_count": clients_count,
+        "couriers_count": couriers_count,
+        "orders_count": orders_count,
+        "total_sales": total_sales,
+        "average_order": average_order,
+        "median_order": median_order,
+        "mode_order": mode_order,
+        "client_stats": client_stats,
+        "courier_stats": courier_stats,
+        "chart_labels": chart_labels,
+        "chart_values": chart_values,
+    }
+
+    return render(request, "pizzeria/statistics.html", context)

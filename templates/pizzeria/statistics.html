@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика сайта{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Статистика пиццерии</h1>
+    <p>Административная сводка по ассортименту, клиентам, заказам и курьерам.</p>
+</section>
+
+<section class="stats-grid stats-grid-four">
+    <div class="stat-card">
+        <span>Пицц в ассортименте</span>
+        <strong>{{ pizzas_count }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Клиентов</span>
+        <strong>{{ clients_count }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Курьеров</span>
+        <strong>{{ couriers_count }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Заказов</span>
+        <strong>{{ orders_count }}</strong>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span>Общая сумма продаж</span>
+        <strong>{{ total_sales }} BYN</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Средняя сумма заказа</span>
+        <strong>{{ average_order }} BYN</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Медиана суммы заказа</span>
+        <strong>{{ median_order }} BYN</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Мода суммы заказа</span>
+        <strong>{{ mode_order }} BYN</strong>
+    </div>
+</section>
+
+<section class="content-card wide-card">
+    <h2>График выручки по датам</h2>
+
+    <div class="chart-box">
+        <canvas id="revenueChart"></canvas>
+    </div>
+</section>
+
+<section class="content-card wide-card">
+    <h2>Количество заказов каждого клиента</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Количество заказов</th>
+                    <th>Сумма заказов</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in client_stats %}
+                    <tr>
+                        <td>{{ item.client.full_name }}</td>
+                        <td>{{ item.client.phone }}</td>
+                        <td>{{ item.client.email }}</td>
+                        <td>{{ item.orders_count }}</td>
+                        <td>{{ item.total_sum }} BYN</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Клиенты не найдены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card wide-card">
+    <h2>Итоговая сумма по каждому курьеру</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Курьер</th>
+                    <th>Телефон</th>
+                    <th>Количество заказов</th>
+                    <th>Итоговая сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in courier_stats %}
+                    <tr>
+                        <td>{{ item.courier.full_name }}</td>
+                        <td>{{ item.courier.phone }}</td>
+                        <td>{{ item.orders_count }}</td>
+                        <td>{{ item.total_sum }} BYN</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">Курьеры не найдены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const revenueLabels = {{ chart_labels|safe }};
+    const revenueValues = {{ chart_values|safe }};
+
+    const ctx = document.getElementById("revenueChart");
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: revenueLabels,
+            datasets: [
+                {
+                    label: "Выручка, BYN",
+                    data: revenueValues
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

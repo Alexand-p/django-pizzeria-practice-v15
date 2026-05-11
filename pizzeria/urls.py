@@ -28,4 +28,6 @@ urlpatterns = [
 
     path("employee/", views.employee_dashboard, name="employee_dashboard"),
     path("employee/orders/", views.employee_orders, name="employee_orders"),
+
+    path("statistics/", views.statistics_dashboard, name="statistics_dashboard"),
 ]
