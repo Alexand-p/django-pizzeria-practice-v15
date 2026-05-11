@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EmployeeRegistrationForm
@@ -172,6 +173,9 @@ def employee_orders(request):
 
 
 def is_superuser(user):
+    """
+    Check that the current user is an authenticated superuser.
+    """
     return user.is_authenticated and user.is_superuser
 
 
@@ -260,3 +264,46 @@ def statistics_dashboard(request):
     }
 
     return render(request, "pizzeria/statistics.html", context)
+
+
+@login_required
+def api_statistics(request):
+    """
+    Protected internal API with pizzeria statistics.
+    Available only for authenticated users.
+    """
+    orders = (
+        Order.objects
+        .select_related("client", "courier")
+        .prefetch_related("items__pizza")
+        .all()
+    )
+
+    order_totals = [order.total_price for order in orders]
+    total_sales = sum(order_totals)
+
+    if order_totals:
+        average_order = round(total_sales / len(order_totals), 2)
+        median_order = statistics.median(order_totals)
+
+        try:
+            mode_order = statistics.mode(order_totals)
+        except statistics.StatisticsError:
+            mode_order = None
+    else:
+        average_order = 0
+        median_order = 0
+        mode_order = 0
+
+    data = {
+        "pizzas_count": Pizza.objects.count(),
+        "clients_count": Client.objects.count(),
+        "couriers_count": Courier.objects.count(),
+        "orders_count": orders.count(),
+        "total_sales": float(total_sales),
+        "average_order": float(average_order),
+        "median_order": float(median_order),
+        "mode_order": float(mode_order) if mode_order is not None else None,
+    }
+
+    return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
