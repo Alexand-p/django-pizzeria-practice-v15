@@ -2,10 +2,14 @@
 Views for the pizzeria application.
 """
 
-from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import Pizza, PizzaCategory, Sauce
+from .forms import EmployeeRegistrationForm
+from .models import EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
 
 
 def home(request):
@@ -96,3 +100,69 @@ def pizza_detail(request, pk):
     )
 
     return render(request, "pizzeria/pizza_detail.html", {"pizza": pizza})
+
+
+def register(request):
+    """
+    Register a new employee user.
+    """
+    if request.method == "POST":
+        form = EmployeeRegistrationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Регистрация выполнена успешно.")
+            return redirect("employee_dashboard")
+    else:
+        form = EmployeeRegistrationForm()
+
+    return render(request, "pizzeria/register.html", {"form": form})
+
+
+@login_required
+def employee_dashboard(request):
+    """
+    Employee dashboard.
+    """
+    profile = get_object_or_404(EmployeeProfile, user=request.user)
+
+    orders = (
+        Order.objects
+        .filter(employee=profile)
+        .select_related("client", "courier")
+        .prefetch_related("items")
+    )
+
+    clients = profile.clients.all()
+
+    total_orders = orders.count()
+    total_sum = sum(order.total_price for order in orders)
+
+    context = {
+        "profile": profile,
+        "orders": orders[:5],
+        "clients": clients,
+        "total_orders": total_orders,
+        "total_sum": total_sum,
+    }
+
+    return render(request, "pizzeria/employee_dashboard.html", context)
+
+
+@login_required
+def employee_orders(request):
+    """
+    Orders connected with current employee.
+    """
+    profile = get_object_or_404(EmployeeProfile, user=request.user)
+
+    orders = (
+        Order.objects
+        .filter(employee=profile)
+        .select_related("client", "courier")
+        .prefetch_related("items__pizza")
+        .order_by("-sale_date")
+    )
+
+    return render(request, "pizzeria/employee_orders.html", {"orders": orders})

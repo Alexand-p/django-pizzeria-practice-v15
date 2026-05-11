@@ -1,0 +1,90 @@
+from django import forms
+from django.contrib.auth.models import User
+from django.utils import timezone
+
+from .models import EmployeeProfile, phone_validator, validate_age_18
+
+
+class EmployeeRegistrationForm(forms.Form):
+    username = forms.CharField(
+        label="Логин",
+        max_length=150,
+        widget=forms.TextInput(attrs={"placeholder": "Введите логин"}),
+    )
+    first_name = forms.CharField(
+        label="Имя",
+        max_length=100,
+        widget=forms.TextInput(attrs={"placeholder": "Введите имя"}),
+    )
+    last_name = forms.CharField(
+        label="Фамилия",
+        max_length=100,
+        widget=forms.TextInput(attrs={"placeholder": "Введите фамилию"}),
+    )
+    email = forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput(attrs={"placeholder": "example@mail.com"}),
+    )
+    birth_date = forms.DateField(
+        label="Дата рождения",
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    phone = forms.CharField(
+        label="Телефон",
+        validators=[phone_validator],
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "+375 (29) 123-45-67",
+                "pattern": r"\+375 \((25|29|33|44)\) [0-9]{3}-[0-9]{2}-[0-9]{2}",
+            }
+        ),
+    )
+    password = forms.CharField(
+        label="Пароль",
+        widget=forms.PasswordInput(attrs={"placeholder": "Введите пароль"}),
+    )
+    password_repeat = forms.CharField(
+        label="Повторите пароль",
+        widget=forms.PasswordInput(attrs={"placeholder": "Повторите пароль"}),
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError("Пользователь с таким логином уже существует.")
+
+        return username
+
+    def clean_birth_date(self):
+        birth_date = self.cleaned_data["birth_date"]
+        validate_age_18(birth_date)
+        return birth_date
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_repeat = cleaned_data.get("password_repeat")
+
+        if password and password_repeat and password != password_repeat:
+            raise forms.ValidationError("Пароли не совпадают.")
+
+        return cleaned_data
+
+    def save(self):
+        user = User.objects.create_user(
+            username=self.cleaned_data["username"],
+            password=self.cleaned_data["password"],
+            email=self.cleaned_data["email"],
+            first_name=self.cleaned_data["first_name"],
+            last_name=self.cleaned_data["last_name"],
+        )
+
+        EmployeeProfile.objects.create(
+            user=user,
+            birth_date=self.cleaned_data["birth_date"],
+            phone=self.cleaned_data["phone"],
+            position="Сотрудник",
+        )
+
+        return user

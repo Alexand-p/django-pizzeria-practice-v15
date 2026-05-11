@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Кабинет сотрудника{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Кабинет сотрудника</h1>
+    <p>{{ profile.user.get_full_name|default:profile.user.username }} — {{ profile.position }}</p>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span>Количество заказов</span>
+        <strong>{{ total_orders }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Сумма заказов</span>
+        <strong>{{ total_sum }} BYN</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Клиентов закреплено</span>
+        <strong>{{ clients.count }}</strong>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="section-header">
+        <h2>Последние заказы</h2>
+        <a href="{% url 'employee_orders' %}" class="btn">Все заказы</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Курьер</th>
+                    <th>Статус</th>
+                    <th>Дата продажи</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.client.full_name }}</td>
+                        <td>{{ order.courier.full_name|default:"Не назначен" }}</td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.sale_date|date:"d/m/Y H:i" }}</td>
+                        <td>{{ order.total_price }} BYN</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">Заказы пока не назначены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card">
+    <h2>Клиенты сотрудника</h2>
+
+    <div class="client-list">
+        {% for client in clients %}
+            <div class="client-item">
+                <strong>{{ client.full_name }}</strong>
+                <span>{{ client.phone }}</span>
+                <span>{{ client.email }}</span>
+            </div>
+        {% empty %}
+            <p>Клиенты пока не закреплены.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Заказы сотрудника{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Заказы сотрудника</h1>
+    <p>Список заказов и продаж, связанных с текущим сотрудником.</p>
+</section>
+
+<section class="content-card">
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Курьер</th>
+                    <th>Статус</th>
+                    <th>Дата продажи</th>
+                    <th>Дата доставки</th>
+                    <th>Состав заказа</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.client.full_name }}</td>
+                        <td>{{ order.client.phone }}</td>
+                        <td>{{ order.courier.full_name|default:"Не назначен" }}</td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.sale_date|date:"d/m/Y H:i" }}</td>
+                        <td>{{ order.delivery_date|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% for item in order.items.all %}
+                                <div>
+                                    {{ item.pizza.name }} × {{ item.quantity }}
+                                </div>
+                            {% empty %}
+                                —
+                            {% endfor %}
+                        </td>
+                        <td>{{ order.total_price }} BYN</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9">Заказы пока не назначены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

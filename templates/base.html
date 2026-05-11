@@ -15,9 +15,24 @@
         <a href="{% url 'home' %}" class="logo">Пиццерия</a>
 
         <nav class="nav">
-            <a href="{% url 'home' %}">Главная</a>
-            <a href="{% url 'pizza_list' %}">Каталог</a>
+    <a href="{% url 'home' %}">Главная</a>
+    <a href="{% url 'pizza_list' %}">Каталог</a>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'employee_dashboard' %}">Кабинет</a>
+
+        {% if user.is_superuser %}
             <a href="/admin/">Админ-панель</a>
+        {% endif %}
+
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Вход</a>
+        <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
 </nav>
     </div>
 </header>
