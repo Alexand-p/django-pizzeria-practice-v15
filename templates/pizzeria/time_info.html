@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Дата и таймзона{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Дата, время и таймзона</h1>
+    <p>
+        Страница показывает текущую дату, UTC, локальное время и даты добавления/изменения данных.
+    </p>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span>Таймзона сайта</span>
+        <strong>{{ timezone_name }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Текущая дата локально</span>
+        <strong>{{ now_local|date:"d/m/Y H:i" }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Текущая дата UTC</span>
+        <strong>{{ now_utc|date:"d/m/Y H:i" }}</strong>
+    </div>
+</section>
+
+<section class="content-card wide-card">
+    <h2>Календарь текущего месяца</h2>
+
+    <pre class="text-calendar">{{ text_calendar }}</pre>
+</section>
+
+<section class="content-card wide-card">
+    <h2>Даты добавления и изменения пицц</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Пицца</th>
+                    <th>Дата добавления UTC</th>
+                    <th>Дата изменения UTC</th>
+                    <th>Дата добавления локально</th>
+                    <th>Дата изменения локально</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for pizza in pizzas %}
+                    <tr>
+                        <td>{{ pizza.name }}</td>
+                        <td>{{ pizza.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ pizza.updated_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ pizza.created_at|timezone:"Europe/Minsk"|date:"d/m/Y H:i" }}</td>
+                        <td>{{ pizza.updated_at|timezone:"Europe/Minsk"|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Пиццы пока не добавлены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

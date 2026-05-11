@@ -483,3 +483,12 @@ th {
         grid-template-columns: 1fr;
     }
 }
+.text-calendar {
+    padding: 20px;
+    background: #1f1f1f;
+    color: #fff;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 16px;
+    line-height: 1.5;
+}

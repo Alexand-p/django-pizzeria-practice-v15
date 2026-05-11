@@ -2,8 +2,10 @@
 Views for the pizzeria application.
 """
 
+import calendar
 import statistics
 from collections import defaultdict
+from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -11,6 +13,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .forms import EmployeeRegistrationForm
 from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
@@ -316,3 +319,28 @@ def api_statistics(request):
     }
 
     return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+
+
+def time_info(request):
+    """
+    Display timezone, current date, UTC/local dates and text calendar.
+    """
+    local_tz = ZoneInfo("Europe/Minsk")
+
+    now_utc = timezone.now()
+    now_local = now_utc.astimezone(local_tz)
+
+    pizzas = Pizza.objects.order_by("-updated_at")[:10]
+
+    calendar.setfirstweekday(calendar.MONDAY)
+    text_calendar = calendar.month(now_local.year, now_local.month)
+
+    context = {
+        "timezone_name": "Europe/Minsk",
+        "now_utc": now_utc,
+        "now_local": now_local,
+        "pizzas": pizzas,
+        "text_calendar": text_calendar,
+    }
+
+    return render(request, "pizzeria/time_info.html", context)
