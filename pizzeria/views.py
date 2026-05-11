@@ -15,7 +15,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import EmployeeRegistrationForm
+from .forms import EmployeeRegistrationForm, PizzaForm
 from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
 from .services import get_belarus_holidays, get_currency_rates
 
@@ -344,3 +344,91 @@ def time_info(request):
     }
 
     return render(request, "pizzeria/time_info.html", context)
+
+
+@login_required
+@user_passes_test(is_superuser)
+def pizza_manage_list(request):
+    """
+    Admin CRUD list for pizzas.
+    """
+    pizzas = (
+        Pizza.objects
+        .select_related("category", "size")
+        .prefetch_related("sauces")
+        .order_by("name")
+    )
+
+    return render(request, "pizzeria/pizza_manage_list.html", {"pizzas": pizzas})
+
+
+@login_required
+@user_passes_test(is_superuser)
+def pizza_create(request):
+    """
+    Create pizza.
+    """
+    if request.method == "POST":
+        form = PizzaForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Пицца успешно добавлена.")
+            return redirect("pizza_manage_list")
+    else:
+        form = PizzaForm()
+
+    return render(
+        request,
+        "pizzeria/pizza_form.html",
+        {
+            "form": form,
+            "title": "Добавить пиццу",
+            "button_text": "Создать",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def pizza_update(request, pk):
+    """
+    Update pizza.
+    """
+    pizza = get_object_or_404(Pizza, pk=pk)
+
+    if request.method == "POST":
+        form = PizzaForm(request.POST, instance=pizza)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Пицца успешно обновлена.")
+            return redirect("pizza_manage_list")
+    else:
+        form = PizzaForm(instance=pizza)
+
+    return render(
+        request,
+        "pizzeria/pizza_form.html",
+        {
+            "form": form,
+            "title": "Редактировать пиццу",
+            "button_text": "Сохранить",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def pizza_delete(request, pk):
+    """
+    Delete pizza.
+    """
+    pizza = get_object_or_404(Pizza, pk=pk)
+
+    if request.method == "POST":
+        pizza.delete()
+        messages.success(request, "Пицца успешно удалена.")
+        return redirect("pizza_manage_list")
+
+    return render(request, "pizzeria/pizza_confirm_delete.html", {"pizza": pizza})

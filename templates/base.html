@@ -26,6 +26,7 @@
         <a href="{% url 'api_statistics' %}">API</a>
 
         {% if user.is_superuser %}
+            <a href="{% url 'pizza_manage_list' %}">CRUD пицц</a>
              <a href="{% url 'statistics_dashboard' %}">Статистика</a>
              <a href="/admin/">Админ-панель</a>
         {% endif %}

@@ -1,8 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from django.utils import timezone
 
-from .models import EmployeeProfile, phone_validator, validate_age_18
+from .models import EmployeeProfile, Pizza, phone_validator, validate_age_18
 
 
 class EmployeeRegistrationForm(forms.Form):
@@ -11,24 +10,29 @@ class EmployeeRegistrationForm(forms.Form):
         max_length=150,
         widget=forms.TextInput(attrs={"placeholder": "Введите логин"}),
     )
+
     first_name = forms.CharField(
         label="Имя",
         max_length=100,
         widget=forms.TextInput(attrs={"placeholder": "Введите имя"}),
     )
+
     last_name = forms.CharField(
         label="Фамилия",
         max_length=100,
         widget=forms.TextInput(attrs={"placeholder": "Введите фамилию"}),
     )
+
     email = forms.EmailField(
         label="Email",
         widget=forms.EmailInput(attrs={"placeholder": "example@mail.com"}),
     )
+
     birth_date = forms.DateField(
         label="Дата рождения",
         widget=forms.DateInput(attrs={"type": "date"}),
     )
+
     phone = forms.CharField(
         label="Телефон",
         validators=[phone_validator],
@@ -39,10 +43,12 @@ class EmployeeRegistrationForm(forms.Form):
             }
         ),
     )
+
     password = forms.CharField(
         label="Пароль",
         widget=forms.PasswordInput(attrs={"placeholder": "Введите пароль"}),
     )
+
     password_repeat = forms.CharField(
         label="Повторите пароль",
         widget=forms.PasswordInput(attrs={"placeholder": "Повторите пароль"}),
@@ -63,6 +69,7 @@ class EmployeeRegistrationForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+
         password = cleaned_data.get("password")
         password_repeat = cleaned_data.get("password_repeat")
 
@@ -88,3 +95,44 @@ class EmployeeRegistrationForm(forms.Form):
         )
 
         return user
+
+
+class PizzaForm(forms.ModelForm):
+    class Meta:
+        model = Pizza
+        fields = [
+            "name",
+            "category",
+            "size",
+            "sauces",
+            "description",
+            "unit",
+            "price",
+            "is_active",
+        ]
+
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "placeholder": "Название пиццы",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "placeholder": "Описание пиццы",
+                }
+            ),
+            "unit": forms.TextInput(
+                attrs={
+                    "placeholder": "шт.",
+                }
+            ),
+            "price": forms.NumberInput(
+                attrs={
+                    "min": "0.01",
+                    "step": "0.01",
+                }
+            ),
+            "sauces": forms.CheckboxSelectMultiple(),
+        }
