@@ -87,3 +87,203 @@ body {
     padding: 24px 0;
     color: #666;
 }
+.page-heading {
+    margin-top: 36px;
+    margin-bottom: 24px;
+}
+
+.page-heading h1 {
+    margin-bottom: 8px;
+    font-size: 36px;
+}
+
+.page-heading p {
+    color: #666;
+    font-size: 17px;
+}
+
+.filter-card {
+    padding: 24px;
+    margin-bottom: 30px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+}
+
+.filter-actions {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.pizza-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.pizza-card__body {
+    padding: 24px;
+}
+
+.pizza-card__category {
+    margin: 0 0 10px;
+    color: #d9480f;
+    font-weight: 700;
+}
+
+.pizza-card h2 {
+    margin: 0 0 12px;
+}
+
+.pizza-card__description {
+    color: #555;
+    line-height: 1.5;
+}
+
+.pizza-meta {
+    padding-left: 18px;
+    color: #333;
+    line-height: 1.7;
+}
+
+.pizza-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.price {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 36px;
+    background: #fff;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.detail-card {
+    margin-top: 40px;
+    padding: 42px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #d9480f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.detail-card h1 {
+    margin-top: 0;
+    font-size: 42px;
+}
+
+.detail-description {
+    max-width: 760px;
+    color: #444;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin: 32px 0;
+}
+
+.detail-box {
+    padding: 18px;
+    background: #f7f7f7;
+    border-radius: 12px;
+}
+
+.detail-box span {
+    display: block;
+    margin-bottom: 8px;
+    color: #666;
+}
+
+.detail-box strong {
+    font-size: 18px;
+}
+
+.sauce-list h2 {
+    margin-bottom: 14px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tags span {
+    padding: 8px 12px;
+    background: #ffe8dc;
+    color: #b33a0a;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+    .filter-form,
+    .catalog-grid,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero,
+    .detail-card {
+        padding: 28px;
+    }
+
+    .pizza-card__footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог пицц{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Каталог пицц</h1>
+    <p>Публичный список ассортимента с поиском, фильтрацией и сортировкой.</p>
+</section>
+
+<section class="filter-card">
+    <form method="get" class="filter-form">
+        <div class="form-group">
+            <label for="q">Поиск</label>
+            <input
+                type="text"
+                id="q"
+                name="q"
+                value="{{ query }}"
+                placeholder="Название, описание или соус"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="sauce">Соус</label>
+            <select id="sauce" name="sauce">
+                <option value="">Все соусы</option>
+                {% for sauce in sauces %}
+                    <option value="{{ sauce.id }}" {% if selected_sauce == sauce.id|stringformat:"s" %}selected{% endif %}>
+                        {{ sauce.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="min_price">Цена от</label>
+            <input
+                type="number"
+                id="min_price"
+                name="min_price"
+                value="{{ min_price }}"
+                min="0"
+                step="0.01"
+                placeholder="0"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="max_price">Цена до</label>
+            <input
+                type="number"
+                id="max_price"
+                name="max_price"
+                value="{{ max_price }}"
+                min="0"
+                step="0.01"
+                placeholder="100"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort">
+                <option value="name" {% if sort == "name" %}selected{% endif %}>По названию A–Я</option>
+                <option value="-name" {% if sort == "-name" %}selected{% endif %}>По названию Я–A</option>
+                <option value="price" {% if sort == "price" %}selected{% endif %}>Сначала дешёвые</option>
+                <option value="-price" {% if sort == "-price" %}selected{% endif %}>Сначала дорогие</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn">Применить</button>
+            <a href="{% url 'pizza_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="catalog-grid">
+    {% for pizza in pizzas %}
+        <article class="pizza-card">
+            <div class="pizza-card__body">
+                <p class="pizza-card__category">{{ pizza.category.name }}</p>
+                <h2>{{ pizza.name }}</h2>
+
+                <p class="pizza-card__description">
+                    {{ pizza.description|default:"Описание пока не добавлено." }}
+                </p>
+
+                <ul class="pizza-meta">
+                    <li><strong>Размер:</strong> {{ pizza.size.name }} — {{ pizza.size.diameter_cm }} см</li>
+                    <li><strong>Единица:</strong> {{ pizza.unit }}</li>
+                    <li>
+                        <strong>Соусы:</strong>
+                        {% for sauce in pizza.sauces.all %}
+                            {{ sauce.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            не указаны
+                        {% endfor %}
+                    </li>
+                </ul>
+
+                <div class="pizza-card__footer">
+                    <span class="price">{{ pizza.price }} BYN</span>
+                    <a href="{% url 'pizza_detail' pizza.id %}" class="btn">Подробнее</a>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <h2>Пиццы не найдены</h2>
+            <p>Измени параметры фильтрации или сбрось поиск.</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

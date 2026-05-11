@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pizza.name }}{% endblock %}
+
+{% block content %}
+<section class="detail-card">
+    <a href="{% url 'pizza_list' %}" class="back-link">← Вернуться в каталог</a>
+
+    <p class="pizza-card__category">{{ pizza.category.name }}</p>
+
+    <h1>{{ pizza.name }}</h1>
+
+    <p class="detail-description">
+        {{ pizza.description|default:"Описание пока не добавлено." }}
+    </p>
+
+    <div class="detail-grid">
+        <div class="detail-box">
+            <span>Размер</span>
+            <strong>{{ pizza.size.name }} — {{ pizza.size.diameter_cm }} см</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Цена</span>
+            <strong>{{ pizza.price }} BYN</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Единица измерения</span>
+            <strong>{{ pizza.unit }}</strong>
+        </div>
+
+        <div class="detail-box">
+            <span>Статус</span>
+            <strong>{% if pizza.is_active %}Доступна{% else %}Недоступна{% endif %}</strong>
+        </div>
+    </div>
+
+    <div class="sauce-list">
+        <h2>Соусы</h2>
+        <div class="tags">
+            {% for sauce in pizza.sauces.all %}
+                <span>{{ sauce.name }}</span>
+            {% empty %}
+                <span>Соусы не указаны</span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
