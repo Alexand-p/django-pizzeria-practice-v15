@@ -3,10 +3,13 @@ Django settings for pizza_project project.
 
 Individual practical work №1.
 Variant 15 — Pizzeria.
+Prepared for local development, GitHub Codespaces and Render deployment.
 """
 
 import os
 from pathlib import Path
+
+import dj_database_url
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -14,19 +17,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY
 
-SECRET_KEY = os.getenv(
+SECRET_KEY = os.environ.get(
     "SECRET_KEY",
-    "django-insecure-pizzeria-practice-project-key"
+    "django-insecure-local-dev-key-for-practice-work",
 )
 
-DEBUG = os.getenv("DEBUG", "True") == "True"
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-    ".githubpreview.dev",
-    ".app.github.dev",
-]
+ALLOWED_HOSTS = os.environ.get(
+    "ALLOWED_HOSTS",
+    "127.0.0.1,localhost,.githubpreview.dev,.app.github.dev,.onrender.com",
+).split(",")
+
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    "CSRF_TRUSTED_ORIGINS",
+    "https://*.githubpreview.dev,https://*.app.github.dev,https://*.onrender.com",
+).split(",")
 
 
 # APPLICATIONS
@@ -47,6 +53,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -86,13 +94,13 @@ TEMPLATES = [
 
 # DATABASE
 # Local development uses SQLite.
-# Production deployment can be switched to PostgreSQL through environment settings later.
+# Render uses PostgreSQL through DATABASE_URL.
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -127,7 +135,7 @@ USE_TZ = True
 
 # STATIC FILES
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -135,18 +143,19 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 
 # AUTH REDIRECTS
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "home"
+LOGIN_REDIRECT_URL = "employee_dashboard"
 LOGOUT_REDIRECT_URL = "home"
 
 
 # LOGGING
-# The logging level is taken from the application configuration.
 
-LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 
 LOGGING = {
     "version": 1,

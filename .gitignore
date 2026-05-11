@@ -153,6 +153,7 @@ activemq-data/
 .venv
 env/
 venv/
+staticfiles/
 ENV/
 env.bak/
 venv.bak/
@@ -216,3 +217,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+staticfiles/
+db.sqlite3
+.coverage
