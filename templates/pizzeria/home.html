@@ -12,7 +12,56 @@
 
     <div class="hero-actions">
         <a href="{% url 'pizza_list' %}" class="btn">Каталог пицц</a>
-        <a href="/admin/" class="btn btn-secondary">Админ-панель</a>
+
+        {% if user.is_superuser %}
+            <a href="/admin/" class="btn btn-secondary">Админ-панель</a>
+        {% endif %}
     </div>
+</section>
+
+<section class="external-api-grid">
+    <article class="content-card api-card">
+        <h2>Курсы валют</h2>
+        <p>
+            Данные получены через внешний API Frankfurter.
+            Используются как пример подключения стороннего сервиса.
+        </p>
+
+        {% if currency_data.success %}
+            <ul class="api-list">
+                <li><strong>Базовая валюта:</strong> {{ currency_data.base }}</li>
+                <li><strong>Дата курса:</strong> {{ currency_data.date }}</li>
+
+                {% for code, value in currency_data.rates.items %}
+                    <li><strong>{{ code }}:</strong> {{ value }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="alert">{{ currency_data.error }}</div>
+        {% endif %}
+    </article>
+
+    <article class="content-card api-card">
+        <h2>Календарь праздников</h2>
+        <p>
+            Данные получены через внешний API Nager.Date.
+            Это демонстрирует работу сайта с календарными внешними данными.
+        </p>
+
+        {% if holidays_data.success %}
+            <ul class="api-list">
+                {% for holiday in holidays_data.holidays %}
+                    <li>
+                        <strong>{{ holiday.date }}:</strong>
+                        {{ holiday.localName }}
+                    </li>
+                {% empty %}
+                    <li>Праздники не найдены.</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="alert">{{ holidays_data.error }}</div>
+        {% endif %}
+    </article>
 </section>
 {% endblock %}

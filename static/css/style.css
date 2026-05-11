@@ -456,3 +456,30 @@ th {
         grid-template-columns: 1fr;
     }
 }
+
+.external-api-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+}
+
+.api-card {
+    max-width: none;
+    margin-top: 0;
+}
+
+.api-card h2 {
+    margin-top: 0;
+}
+
+.api-list {
+    padding-left: 18px;
+    line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+    .external-api-grid {
+        grid-template-columns: 1fr;
+    }
+}

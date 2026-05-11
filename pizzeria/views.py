@@ -14,13 +14,22 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EmployeeRegistrationForm
 from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
+from .services import get_belarus_holidays, get_currency_rates
 
 
 def home(request):
     """
     Render the public home page.
     """
-    return render(request, "pizzeria/home.html")
+    currency_data = get_currency_rates()
+    holidays_data = get_belarus_holidays()
+
+    context = {
+        "currency_data": currency_data,
+        "holidays_data": holidays_data,
+    }
+
+    return render(request, "pizzeria/home.html", context)
 
 
 def pizza_list(request):
