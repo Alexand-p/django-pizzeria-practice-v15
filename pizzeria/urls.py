@@ -37,4 +37,14 @@ urlpatterns = [
     path("manage/pizzas/create/", views.pizza_create, name="pizza_create"),
     path("manage/pizzas/<int:pk>/edit/", views.pizza_update, name="pizza_update"),
     path("manage/pizzas/<int:pk>/delete/", views.pizza_delete, name="pizza_delete"),
+
+    path("manage/clients/", views.client_manage_list, name="client_manage_list"),
+    path("manage/clients/create/", views.client_create, name="client_create"),
+    path("manage/clients/<int:pk>/edit/", views.client_update, name="client_update"),
+    path("manage/clients/<int:pk>/delete/", views.client_delete, name="client_delete"),
+
+    path("manage/couriers/", views.courier_manage_list, name="courier_manage_list"),
+    path("manage/couriers/create/", views.courier_create, name="courier_create"),
+    path("manage/couriers/<int:pk>/edit/", views.courier_update, name="courier_update"),
+    path("manage/couriers/<int:pk>/delete/", views.courier_delete, name="courier_delete"),
 ]

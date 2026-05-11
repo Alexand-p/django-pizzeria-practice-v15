@@ -1,36 +1,63 @@
 from django import forms
 from django.contrib.auth.models import User
 
-from .models import EmployeeProfile, Pizza, phone_validator, validate_age_18
+from .models import (
+    Client,
+    Courier,
+    EmployeeProfile,
+    Pizza,
+    phone_validator,
+    validate_age_18,
+)
 
 
 class EmployeeRegistrationForm(forms.Form):
     username = forms.CharField(
         label="Логин",
         max_length=150,
-        widget=forms.TextInput(attrs={"placeholder": "Введите логин"}),
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Введите логин",
+            }
+        ),
     )
 
     first_name = forms.CharField(
         label="Имя",
         max_length=100,
-        widget=forms.TextInput(attrs={"placeholder": "Введите имя"}),
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Введите имя",
+            }
+        ),
     )
 
     last_name = forms.CharField(
         label="Фамилия",
         max_length=100,
-        widget=forms.TextInput(attrs={"placeholder": "Введите фамилию"}),
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Введите фамилию",
+            }
+        ),
     )
 
     email = forms.EmailField(
         label="Email",
-        widget=forms.EmailInput(attrs={"placeholder": "example@mail.com"}),
+        widget=forms.EmailInput(
+            attrs={
+                "placeholder": "example@mail.com",
+            }
+        ),
     )
 
     birth_date = forms.DateField(
         label="Дата рождения",
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(
+            attrs={
+                "type": "date",
+            }
+        ),
     )
 
     phone = forms.CharField(
@@ -46,12 +73,20 @@ class EmployeeRegistrationForm(forms.Form):
 
     password = forms.CharField(
         label="Пароль",
-        widget=forms.PasswordInput(attrs={"placeholder": "Введите пароль"}),
+        widget=forms.PasswordInput(
+            attrs={
+                "placeholder": "Введите пароль",
+            }
+        ),
     )
 
     password_repeat = forms.CharField(
         label="Повторите пароль",
-        widget=forms.PasswordInput(attrs={"placeholder": "Повторите пароль"}),
+        widget=forms.PasswordInput(
+            attrs={
+                "placeholder": "Повторите пароль",
+            }
+        ),
     )
 
     def clean_username(self):
@@ -135,4 +170,87 @@ class PizzaForm(forms.ModelForm):
                 }
             ),
             "sauces": forms.CheckboxSelectMultiple(),
+        }
+
+
+class ClientForm(forms.ModelForm):
+    class Meta:
+        model = Client
+        fields = [
+            "first_name",
+            "last_name",
+            "birth_date",
+            "phone",
+            "email",
+            "address",
+        ]
+
+        widgets = {
+            "first_name": forms.TextInput(
+                attrs={
+                    "placeholder": "Имя клиента",
+                }
+            ),
+            "last_name": forms.TextInput(
+                attrs={
+                    "placeholder": "Фамилия клиента",
+                }
+            ),
+            "birth_date": forms.DateInput(
+                attrs={
+                    "type": "date",
+                }
+            ),
+            "phone": forms.TextInput(
+                attrs={
+                    "placeholder": "+375 (29) 123-45-67",
+                    "pattern": r"\+375 \((25|29|33|44)\) [0-9]{3}-[0-9]{2}-[0-9]{2}",
+                }
+            ),
+            "email": forms.EmailInput(
+                attrs={
+                    "placeholder": "client@example.com",
+                }
+            ),
+            "address": forms.TextInput(
+                attrs={
+                    "placeholder": "Адрес доставки",
+                }
+            ),
+        }
+
+
+class CourierForm(forms.ModelForm):
+    class Meta:
+        model = Courier
+        fields = [
+            "first_name",
+            "last_name",
+            "birth_date",
+            "phone",
+            "is_active",
+        ]
+
+        widgets = {
+            "first_name": forms.TextInput(
+                attrs={
+                    "placeholder": "Имя курьера",
+                }
+            ),
+            "last_name": forms.TextInput(
+                attrs={
+                    "placeholder": "Фамилия курьера",
+                }
+            ),
+            "birth_date": forms.DateInput(
+                attrs={
+                    "type": "date",
+                }
+            ),
+            "phone": forms.TextInput(
+                attrs={
+                    "placeholder": "+375 (29) 123-45-67",
+                    "pattern": r"\+375 \((25|29|33|44)\) [0-9]{3}-[0-9]{2}-[0-9]{2}",
+                }
+            ),
         }

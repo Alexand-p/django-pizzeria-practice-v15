@@ -15,15 +15,12 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import EmployeeRegistrationForm, PizzaForm
+from .forms import ClientForm, CourierForm, EmployeeRegistrationForm, PizzaForm
 from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
 from .services import get_belarus_holidays, get_currency_rates
 
 
 def home(request):
-    """
-    Render the public home page.
-    """
     currency_data = get_currency_rates()
     holidays_data = get_belarus_holidays()
 
@@ -36,9 +33,6 @@ def home(request):
 
 
 def pizza_list(request):
-    """
-    Public pizza catalog with filtering, searching and sorting.
-    """
     pizzas = (
         Pizza.objects
         .filter(is_active=True)
@@ -106,9 +100,6 @@ def pizza_list(request):
 
 
 def pizza_detail(request, pk):
-    """
-    Public pizza detail page.
-    """
     pizza = get_object_or_404(
         Pizza.objects.select_related("category", "size").prefetch_related("sauces"),
         pk=pk,
@@ -119,9 +110,6 @@ def pizza_detail(request, pk):
 
 
 def register(request):
-    """
-    Register a new employee user.
-    """
     if request.method == "POST":
         form = EmployeeRegistrationForm(request.POST)
 
@@ -138,9 +126,6 @@ def register(request):
 
 @login_required
 def employee_dashboard(request):
-    """
-    Employee dashboard.
-    """
     profile = get_object_or_404(EmployeeProfile, user=request.user)
 
     orders = (
@@ -152,15 +137,12 @@ def employee_dashboard(request):
 
     clients = profile.clients.all()
 
-    total_orders = orders.count()
-    total_sum = sum(order.total_price for order in orders)
-
     context = {
         "profile": profile,
         "orders": orders[:5],
         "clients": clients,
-        "total_orders": total_orders,
-        "total_sum": total_sum,
+        "total_orders": orders.count(),
+        "total_sum": sum(order.total_price for order in orders),
     }
 
     return render(request, "pizzeria/employee_dashboard.html", context)
@@ -168,9 +150,6 @@ def employee_dashboard(request):
 
 @login_required
 def employee_orders(request):
-    """
-    Orders connected with current employee.
-    """
     profile = get_object_or_404(EmployeeProfile, user=request.user)
 
     orders = (
@@ -185,18 +164,12 @@ def employee_orders(request):
 
 
 def is_superuser(user):
-    """
-    Check that the current user is an authenticated superuser.
-    """
     return user.is_authenticated and user.is_superuser
 
 
 @login_required
 @user_passes_test(is_superuser)
 def statistics_dashboard(request):
-    """
-    Statistics dashboard for superuser.
-    """
     orders = (
         Order.objects
         .select_related("client", "courier")
@@ -257,9 +230,6 @@ def statistics_dashboard(request):
         date_label = order.sale_date.strftime("%d/%m/%Y")
         revenue_by_date[date_label] += float(order.total_price)
 
-    chart_labels = list(revenue_by_date.keys())
-    chart_values = list(revenue_by_date.values())
-
     context = {
         "pizzas_count": pizzas_count,
         "clients_count": clients_count,
@@ -271,8 +241,8 @@ def statistics_dashboard(request):
         "mode_order": mode_order,
         "client_stats": client_stats,
         "courier_stats": courier_stats,
-        "chart_labels": chart_labels,
-        "chart_values": chart_values,
+        "chart_labels": list(revenue_by_date.keys()),
+        "chart_values": list(revenue_by_date.values()),
     }
 
     return render(request, "pizzeria/statistics.html", context)
@@ -280,10 +250,6 @@ def statistics_dashboard(request):
 
 @login_required
 def api_statistics(request):
-    """
-    Protected internal API with pizzeria statistics.
-    Available only for authenticated users.
-    """
     orders = (
         Order.objects
         .select_related("client", "courier")
@@ -322,9 +288,6 @@ def api_statistics(request):
 
 
 def time_info(request):
-    """
-    Display timezone, current date, UTC/local dates and text calendar.
-    """
     local_tz = ZoneInfo("Europe/Minsk")
 
     now_utc = timezone.now()
@@ -349,9 +312,6 @@ def time_info(request):
 @login_required
 @user_passes_test(is_superuser)
 def pizza_manage_list(request):
-    """
-    Admin CRUD list for pizzas.
-    """
     pizzas = (
         Pizza.objects
         .select_related("category", "size")
@@ -365,9 +325,6 @@ def pizza_manage_list(request):
 @login_required
 @user_passes_test(is_superuser)
 def pizza_create(request):
-    """
-    Create pizza.
-    """
     if request.method == "POST":
         form = PizzaForm(request.POST)
 
@@ -392,9 +349,6 @@ def pizza_create(request):
 @login_required
 @user_passes_test(is_superuser)
 def pizza_update(request, pk):
-    """
-    Update pizza.
-    """
     pizza = get_object_or_404(Pizza, pk=pk)
 
     if request.method == "POST":
@@ -421,9 +375,6 @@ def pizza_update(request, pk):
 @login_required
 @user_passes_test(is_superuser)
 def pizza_delete(request, pk):
-    """
-    Delete pizza.
-    """
     pizza = get_object_or_404(Pizza, pk=pk)
 
     if request.method == "POST":
@@ -432,3 +383,165 @@ def pizza_delete(request, pk):
         return redirect("pizza_manage_list")
 
     return render(request, "pizzeria/pizza_confirm_delete.html", {"pizza": pizza})
+
+
+@login_required
+@user_passes_test(is_superuser)
+def client_manage_list(request):
+    clients = Client.objects.order_by("last_name", "first_name")
+
+    return render(request, "pizzeria/client_manage_list.html", {"clients": clients})
+
+
+@login_required
+@user_passes_test(is_superuser)
+def client_create(request):
+    if request.method == "POST":
+        form = ClientForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Клиент успешно добавлен.")
+            return redirect("client_manage_list")
+    else:
+        form = ClientForm()
+
+    return render(
+        request,
+        "pizzeria/common_form.html",
+        {
+            "form": form,
+            "title": "Добавить клиента",
+            "button_text": "Создать",
+            "cancel_url": "client_manage_list",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def client_update(request, pk):
+    client = get_object_or_404(Client, pk=pk)
+
+    if request.method == "POST":
+        form = ClientForm(request.POST, instance=client)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Клиент успешно обновлён.")
+            return redirect("client_manage_list")
+    else:
+        form = ClientForm(instance=client)
+
+    return render(
+        request,
+        "pizzeria/common_form.html",
+        {
+            "form": form,
+            "title": "Редактировать клиента",
+            "button_text": "Сохранить",
+            "cancel_url": "client_manage_list",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def client_delete(request, pk):
+    client = get_object_or_404(Client, pk=pk)
+
+    if request.method == "POST":
+        client.delete()
+        messages.success(request, "Клиент успешно удалён.")
+        return redirect("client_manage_list")
+
+    return render(
+        request,
+        "pizzeria/common_confirm_delete.html",
+        {
+            "object_name": client.full_name,
+            "title": "Удаление клиента",
+            "cancel_url": "client_manage_list",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def courier_manage_list(request):
+    couriers = Courier.objects.order_by("last_name", "first_name")
+
+    return render(request, "pizzeria/courier_manage_list.html", {"couriers": couriers})
+
+
+@login_required
+@user_passes_test(is_superuser)
+def courier_create(request):
+    if request.method == "POST":
+        form = CourierForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Курьер успешно добавлен.")
+            return redirect("courier_manage_list")
+    else:
+        form = CourierForm()
+
+    return render(
+        request,
+        "pizzeria/common_form.html",
+        {
+            "form": form,
+            "title": "Добавить курьера",
+            "button_text": "Создать",
+            "cancel_url": "courier_manage_list",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def courier_update(request, pk):
+    courier = get_object_or_404(Courier, pk=pk)
+
+    if request.method == "POST":
+        form = CourierForm(request.POST, instance=courier)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Курьер успешно обновлён.")
+            return redirect("courier_manage_list")
+    else:
+        form = CourierForm(instance=courier)
+
+    return render(
+        request,
+        "pizzeria/common_form.html",
+        {
+            "form": form,
+            "title": "Редактировать курьера",
+            "button_text": "Сохранить",
+            "cancel_url": "courier_manage_list",
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_superuser)
+def courier_delete(request, pk):
+    courier = get_object_or_404(Courier, pk=pk)
+
+    if request.method == "POST":
+        courier.delete()
+        messages.success(request, "Курьер успешно удалён.")
+        return redirect("courier_manage_list")
+
+    return render(
+        request,
+        "pizzeria/common_confirm_delete.html",
+        {
+            "object_name": courier.full_name,
+            "title": "Удаление курьера",
+            "cancel_url": "courier_manage_list",
+        },
+    )
