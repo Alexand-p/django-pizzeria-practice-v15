@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 — 2026-11-27
+
+- Added all three photographs supplied by the user to `static/images/`.
+- Added the team photograph to the Contacts page and two chef portraits to the About page.
+- Generated three individual staff portraits from the supplied team photograph and added migration `0006_staff_photos.py` to update existing contact records.
+- Clarified the PythonAnywhere deployment sequence: pull the pushed commit before invoking the deployment script.
+
+
 ## 2.0.0 — IPR2 completion release
 
 - Added database-backed FAQ entries, employee contacts and partner records.

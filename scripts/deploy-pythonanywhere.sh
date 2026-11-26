@@ -4,7 +4,7 @@ set -Eeuo pipefail
 PROJECT="/home/savchenkoalexander99/django-pizzeria-practice-v15"
 VENV="$PROJECT/venv"
 WSGI="/var/www/savchenkoalexander99_pythonanywhere_com_wsgi.py"
-BACKUP="$HOME/deploy-backups/pizzeria-v2.0.0-$(date +%Y%m%d_%H%M%S)"
+BACKUP="$HOME/deploy-backups/pizzeria-v2.0.1-$(date +%Y%m%d_%H%M%S)"
 
 cd "$PROJECT"
 test -f manage.py || { echo "ERROR: manage.py not found"; exit 1; }

@@ -900,3 +900,18 @@ input:out-of-range { border-color: #b52f28; background: #fff0ed; }
 .unicode-list li { padding: .2rem .5rem; }
 .unicode-list li::before { content: "✦"; display: inline-block; width: 1.4rem; color: var(--tomato); }
 .demo-form input[type="email"], .demo-form input[type="tel"] { font-family: "DM Sans", "PizzeriaLocal", sans-serif; font-variant: normal; }
+
+
+/* Version 2.0.1: supplied pizzeria photography */
+.staff-team-photo { margin: 1.25rem 0 1.5rem; }
+.staff-team-photo img { display: block; width: 100%; max-height: 430px; object-fit: cover; object-position: center 38%; border-radius: 20px; box-shadow: var(--shadow-soft); }
+.staff-team-photo figcaption { margin-top: .45rem; color: var(--muted); text-align: center; font-size: .9rem; }
+.chef-gallery { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: center; margin-block: 1.25rem; }
+.chef-gallery-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.chef-gallery-images figure { margin: 0; }
+.chef-gallery-images img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
+.chef-gallery-images figcaption { margin-top: .4rem; color: var(--muted); text-align: center; font-size: .9rem; }
+@media (max-width: 720px) {
+  .chef-gallery { grid-template-columns: 1fr; }
+  .staff-team-photo img { max-height: 300px; }
+}
