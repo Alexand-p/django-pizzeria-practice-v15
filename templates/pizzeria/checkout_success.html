@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Заказ создан{% endblock %}
+{% block content %}<section class="content-card success-card"><p class="eyebrow">Готово</p><h1>Заказ №{{ order.pk }} создан</h1><p>Заказ сохранён в базе данных. Статус: {{ order.get_status_display }}.</p><p><strong>Итого: {{ order.total_price }} BYN</strong></p><p>Это учебная демонстрация. Реальная оплата не выполнялась.</p><a class="btn" href="{% url 'pizza_list' %}">Вернуться в каталог</a></section>{% endblock %}

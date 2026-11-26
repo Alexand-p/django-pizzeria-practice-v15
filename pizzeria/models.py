@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 
@@ -274,6 +274,8 @@ class OrderItem(models.Model):
         return self.quantity * self.price_at_sale
 class News(models.Model):
     title = models.CharField('Заголовок', max_length=180)
+    summary = models.CharField('Краткое содержание', max_length=260, blank=True)
+    image = models.CharField('Путь к изображению', max_length=255, blank=True)
     body = models.TextField('Текст новости')
     published_at = models.DateTimeField('Дата публикации', default=timezone.now)
     is_published = models.BooleanField('Опубликована', default=True)
@@ -305,7 +307,7 @@ class Review(models.Model):
 class PromoCode(models.Model):
     code = models.CharField('Код', max_length=30, unique=True)
     description = models.CharField('Описание', max_length=255)
-    discount_percent = models.PositiveSmallIntegerField('Скидка, %', validators=[MinValueValidator(1)])
+    discount_percent = models.PositiveSmallIntegerField('Скидка, %', validators=[MinValueValidator(1), MaxValueValidator(90)])
     active = models.BooleanField('Активен', default=True)
     expires_at = models.DateField('Действует до', null=True, blank=True)
 
@@ -328,3 +330,53 @@ class Vacancy(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class FAQEntry(models.Model):
+    question = models.CharField("Вопрос / термин", max_length=220)
+    answer = models.TextField("Развёрнутый ответ")
+    created_at = models.DateTimeField("Дата добавления", auto_now_add=True)
+    is_published = models.BooleanField("Опубликован", default=True)
+
+    class Meta:
+        ordering = ["-created_at", "question"]
+        verbose_name = "Вопрос и термин"
+        verbose_name_plural = "Словарь и FAQ"
+
+    def __str__(self):
+        return self.question
+
+
+class StaffContact(models.Model):
+    name = models.CharField("Имя сотрудника", max_length=120)
+    position = models.CharField("Должность", max_length=120)
+    description = models.TextField("Обязанности")
+    phone = models.CharField("Телефон", max_length=40)
+    email = models.EmailField("Электронная почта")
+    photo = models.CharField("Путь к фотографии", max_length=255, blank=True)
+    sort_order = models.PositiveSmallIntegerField("Порядок отображения", default=0)
+    is_active = models.BooleanField("Показывать на сайте", default=True)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        verbose_name = "Контакт сотрудника"
+        verbose_name_plural = "Контакты сотрудников"
+
+    def __str__(self):
+        return f"{self.name} — {self.position}"
+
+
+class Partner(models.Model):
+    name = models.CharField("Компания-партнёр", max_length=120)
+    website = models.URLField("Сайт партнёра")
+    logo = models.CharField("Путь к логотипу", max_length=255)
+    description = models.CharField("Описание", max_length=200, blank=True)
+    is_active = models.BooleanField("Показывать на сайте", default=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Партнёр"
+        verbose_name_plural = "Партнёры"
+
+    def __str__(self):
+        return self.name

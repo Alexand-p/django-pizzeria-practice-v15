@@ -1,2 +1,3 @@
-{% extends 'base.html' %}{% block title %}Вакансии{% endblock %}
-{% block content %}<h1>Вакансии</h1><div class="cards">{% for item in vacancies %}<article class="content-card"><h2>{{ item.title }}</h2><p>{{ item.description|linebreaksbr }}</p></article>{% empty %}<p>Активных вакансий сейчас нет.</p>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Вакансии{% endblock %}
+{% block content %}<section class="page-heading"><p class="eyebrow">Команда</p><h1>Вакансии</h1><p>Открытые учебные позиции пиццерии.</p></section><section class="vacancy-list">{% for item in vacancies %}<article class="vacancy-card"><span class="vacancy-mark">✦</span><h2>{{ item.title }}</h2><p>{{ item.description|linebreaksbr }}</p><a href="mailto:orders@pizzeria.example?subject=Отклик%20на%20вакансию">Откликнуться</a></article>{% empty %}<p>Активных вакансий сейчас нет.</p>{% endfor %}<div class="float-clear"></div></section>{% endblock %}

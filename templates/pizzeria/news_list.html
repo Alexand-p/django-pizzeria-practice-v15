@@ -1,4 +1,7 @@
-{% extends 'base.html' %}{% block title %}Новости{% endblock %}
-{% block content %}<h1>Новости пиццерии</h1><div class="cards">
-{% for item in news %}<article class="content-card reveal"><time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:'d.m.Y' }}</time><h2>{{ item.title }}</h2><p>{{ item.body|truncatewords:24 }}</p><a href="{% url 'news_detail' item.pk %}">Читать полностью</a></article>
-{% empty %}<p>Новостей пока нет. Администратор может добавить их через /admin/.</p>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Новости — Тесто & Сыр{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">Журнал пиццерии</p><h1>Новости и статьи</h1><p>Семь публикаций о продуктах, кухне и сервисе.</p></section>
+<div class="news-grid">{% for item in news %}<article class="news-card reveal"><a class="news-image" href="{% url 'news_detail' item.pk %}"><img src="{% static item.image %}" alt="Иллюстрация: {{ item.title }}" loading="lazy"></a><div class="news-card__body"><time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:'d.m.Y' }}</time><h2><a href="{% url 'news_detail' item.pk %}">{{ item.title }}</a></h2><p class="news-summary">{{ item.summary|default:item.body }}</p><a class="btn btn-small" href="{% url 'news_detail' item.pk %}">Читать далее</a></div></article>{% empty %}<p>Публикаций пока нет.</p>{% endfor %}</div>
+{% endblock %}

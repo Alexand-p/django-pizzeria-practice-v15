@@ -1,2 +1,4 @@
-{% extends 'base.html' %}{% block title %}Контакты{% endblock %}
-{% block content %}<h1>Контакты</h1><section class="content-card"><h2>Сотрудники</h2><p>Контактные данные учебного проекта. Реальные номера и адреса не публикуются.</p><table><thead><tr><th>Отдел</th><th>Обращения</th></tr></thead><tbody><tr><td>Приём заказов</td><td>Оформление и уточнение заказов</td></tr><tr><td>Доставка</td><td>Вопросы по получению заказа</td></tr></tbody></table></section>{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Контакты сотрудников{% endblock %}
+{% block content %}<section class="page-heading"><p class="eyebrow">Мы на связи</p><h1>Контакты</h1><p>Демонстрационные контактные данные учебной команды. Контактные данные демонстрационные и предназначены только для учебной проверки интерфейса.</p></section><section class="staff-grid">{% for person in staff %}<article class="staff-card"><img src="{% static person.photo %}" alt="Иллюстративный портрет: {{ person.name }}" loading="lazy"><div><p class="eyebrow">{{ person.position }}</p><h2>{{ person.name }}</h2><p>{{ person.description }}</p><p><a href="tel:{{ person.phone }}">{{ person.phone }}</a><br><a href="mailto:{{ person.email }}">{{ person.email }}</a></p></div></article>{% empty %}<p>Контактные лица не добавлены.</p>{% endfor %}</section>{% endblock %}

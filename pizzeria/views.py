@@ -4,10 +4,13 @@ Views for the pizzeria application.
 
 import calendar
 import statistics
+from datetime import timedelta
+from decimal import Decimal
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
+from django.db import transaction
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Q
@@ -15,8 +18,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import ClientForm, CourierForm, EmployeeRegistrationForm, PizzaForm
-from .models import Client, Courier, EmployeeProfile, Order, Pizza, PizzaCategory, Sauce
+from .forms import CheckoutForm, ClientForm, CourierForm, EmployeeRegistrationForm, PizzaForm, ReviewForm
+from .models import Client, Courier, EmployeeProfile, FAQEntry, News, Order, OrderItem, Partner, Pizza, PizzaCategory, PromoCode, Review, Sauce, StaffContact, Vacancy
 from .services import get_belarus_holidays, get_currency_rates
 
 
@@ -28,6 +31,8 @@ def home(request):
         "currency_data": currency_data,
         "holidays_data": holidays_data,
         "latest_news": News.objects.filter(is_published=True).first(),
+        "partners": Partner.objects.filter(is_active=True),
+        "featured_pizzas": Pizza.objects.filter(is_active=True).select_related("category", "size")[:6],
     }
 
     return render(request, "pizzeria/home.html", context)
@@ -546,76 +551,169 @@ def courier_delete(request, pk):
             "cancel_url": "courier_manage_list",
         },
     )
-from .models import News, Review, PromoCode, Vacancy
-from .forms import ReviewForm
 from django.db.models import Avg
 
 
 def about(request):
-    return render(request, 'pizzeria/about.html')
+    return render(request, "pizzeria/about.html")
 
 
 def news_list(request):
-    return render(request, 'pizzeria/news_list.html', {'news': News.objects.filter(is_published=True)})
+    articles = News.objects.filter(is_published=True).order_by("-published_at")
+    return render(request, "pizzeria/news_list.html", {"news": articles})
 
 
 def news_detail(request, pk):
     article = get_object_or_404(News, pk=pk, is_published=True)
-    return render(request, 'pizzeria/news_detail.html', {'article': article})
+    return render(request, "pizzeria/news_detail.html", {"article": article})
 
 
 def faq(request):
-    return render(request, 'pizzeria/faq.html')
+    entries = FAQEntry.objects.filter(is_published=True)
+    return render(request, "pizzeria/faq.html", {"entries": entries})
 
 
 def contacts(request):
-    return render(request, 'pizzeria/contacts.html')
+    staff = StaffContact.objects.filter(is_active=True)
+    return render(request, "pizzeria/contacts.html", {"staff": staff})
 
 
 def privacy(request):
-    return render(request, 'pizzeria/privacy.html')
+    return render(request, "pizzeria/privacy.html")
 
 
 def vacancies(request):
-    return render(request, 'pizzeria/vacancies.html', {'vacancies': Vacancy.objects.filter(is_active=True)})
+    return render(request, "pizzeria/vacancies.html", {"vacancies": Vacancy.objects.filter(is_active=True)})
 
 
 def reviews(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         if not request.user.is_authenticated:
-            return redirect('login')
+            return redirect("login")
         form = ReviewForm(request.POST)
         if form.is_valid():
             review = form.save(commit=False)
             review.author = request.user
             review.save()
-            messages.success(request, 'Отзыв опубликован.')
-            return redirect('reviews')
+            messages.success(request, "Отзыв опубликован.")
+            return redirect("reviews")
     else:
         form = ReviewForm()
-    return render(request, 'pizzeria/reviews.html', {
-        'reviews': Review.objects.select_related('author'),
-        'avg_rating': Review.objects.aggregate(avg=Avg('rating'))['avg'],
-        'form': form,
+    return render(request, "pizzeria/reviews.html", {
+        "reviews": Review.objects.select_related("author"),
+        "avg_rating": Review.objects.aggregate(avg=Avg("rating"))["avg"],
+        "form": form,
     })
 
 
 def promo_codes(request):
     today = timezone.localdate()
-    promos = PromoCode.objects.filter(active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today))
-    return render(request, 'pizzeria/promo_codes.html', {'promos': promos})
+    active = PromoCode.objects.filter(active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today))
+    archived = PromoCode.objects.filter(Q(active=False) | Q(expires_at__lt=today)).order_by("code")
+    return render(request, "pizzeria/promo_codes.html", {"promos": active, "archived_promos": archived})
 
 
 def check_promo(request):
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Метод не поддерживается'}, status=405)
-    code = request.POST.get('code', '').strip()
+    if request.method != "POST":
+        return JsonResponse({"error": "Метод не поддерживается"}, status=405)
+    code = request.POST.get("code", "").strip()
     today = timezone.localdate()
     promo = PromoCode.objects.filter(code__iexact=code, active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today)).first()
     if promo is None:
-        return JsonResponse({'valid': False, 'message': 'Промокод не найден или истёк.'})
-    return JsonResponse({'valid': True, 'discount': promo.discount_percent, 'message': promo.description})
+        return JsonResponse({"valid": False, "message": "Промокод не найден или истёк."})
+    request.session["cart_promo"] = promo.code
+    return JsonResponse({"valid": True, "discount": promo.discount_percent, "message": promo.description})
 
 
 def demo(request):
-    return render(request, 'pizzeria/demo.html')
+    return render(request, "pizzeria/demo.html")
+
+
+def cart_add(request, pk):
+    if request.method != "POST":
+        return redirect("pizza_detail", pk=pk)
+    pizza = get_object_or_404(Pizza, pk=pk, is_active=True)
+    try:
+        quantity = max(1, min(20, int(request.POST.get("quantity", 1))))
+    except (TypeError, ValueError):
+        quantity = 1
+    cart = request.session.get("cart", {})
+    cart[str(pizza.pk)] = min(99, int(cart.get(str(pizza.pk), 0)) + quantity)
+    request.session["cart"] = cart
+    messages.success(request, f"«{pizza.name}» добавлена в корзину.")
+    return redirect("cart")
+
+
+def cart(request):
+    cart_data = request.session.get("cart", {})
+    pizzas = Pizza.objects.filter(pk__in=[int(key) for key in cart_data.keys()]).filter(is_active=True)
+    rows = []
+    subtotal = Decimal("0.00")
+    for pizza in pizzas:
+        quantity = max(1, int(cart_data.get(str(pizza.pk), 1)))
+        line_total = pizza.price * quantity
+        subtotal += line_total
+        rows.append({"pizza": pizza, "quantity": quantity, "line_total": line_total})
+    promo = None
+    promo_code = request.session.get("cart_promo")
+    if promo_code:
+        today = timezone.localdate()
+        promo = PromoCode.objects.filter(code=promo_code, active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today)).first()
+    discount_percent = promo.discount_percent if promo else 0
+    discount = (subtotal * Decimal(discount_percent) / Decimal("100")).quantize(Decimal("0.01"))
+    total = subtotal - discount
+    return render(request, "pizzeria/cart.html", {"rows": rows, "subtotal": subtotal, "promo": promo, "discount": discount, "total": total})
+
+
+def cart_update(request, pk):
+    if request.method != "POST":
+        return redirect("cart")
+    cart_data = request.session.get("cart", {})
+    key = str(pk)
+    action = request.POST.get("action")
+    if key in cart_data:
+        if action == "remove":
+            cart_data.pop(key, None)
+        elif action == "increase":
+            cart_data[key] = min(99, int(cart_data[key]) + 1)
+        elif action == "decrease":
+            cart_data[key] = int(cart_data[key]) - 1
+            if cart_data[key] < 1:
+                cart_data.pop(key, None)
+    request.session["cart"] = cart_data
+    return redirect("cart")
+
+
+def checkout(request):
+    cart_data = request.session.get("cart", {})
+    if not cart_data:
+        messages.info(request, "Корзина пуста.")
+        return redirect("pizza_list")
+    pizzas = list(Pizza.objects.filter(pk__in=[int(key) for key in cart_data.keys()], is_active=True))
+    if not pizzas:
+        request.session["cart"] = {}
+        return redirect("cart")
+    if request.method == "POST":
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                client = form.save()
+                now = timezone.now()
+                order = Order.objects.create(client=client, sale_date=now, delivery_date=now + timedelta(hours=1), status=Order.STATUS_NEW, comment=f"Демо-оплата: {form.cleaned_data['payment_method']}. Реальная оплата не выполнялась.")
+                promo_code = request.session.get("cart_promo")
+                promo = None
+                if promo_code:
+                    today = timezone.localdate()
+                    promo = PromoCode.objects.filter(code=promo_code, active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today)).first()
+                discount_rate = (Decimal(promo.discount_percent) / Decimal("100")) if promo else Decimal("0")
+                for pizza in pizzas:
+                    quantity = max(1, int(cart_data.get(str(pizza.pk), 1)))
+                    sale_price = (pizza.price * (Decimal("1") - discount_rate)).quantize(Decimal("0.01"))
+                    OrderItem.objects.create(order=order, pizza=pizza, quantity=quantity, price_at_sale=sale_price)
+            request.session["cart"] = {}
+            request.session.pop("cart_promo", None)
+            messages.success(request, f"Демонстрационный заказ №{order.pk} создан. Реальная оплата не выполнялась.")
+            return render(request, "pizzeria/checkout_success.html", {"order": order})
+    else:
+        form = CheckoutForm()
+    return render(request, "pizzeria/checkout.html", {"form": form})

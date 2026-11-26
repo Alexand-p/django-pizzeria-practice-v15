@@ -1,6 +1,11 @@
-{% extends 'base.html' %}{% block title %}О компании{% endblock %}
-{% block content %}<section class="content-card"><h1>О нашей пиццерии</h1>
-<p>Мы готовим пиццу на заказ и доставляем её клиентам. В меню представлены разные размеры, категории и соусы.</p>
-<h2>Как мы работаем</h2><ol><li>Выбираете пиццу из каталога.</li><li>Оформляете заказ.</li><li>Курьер доставляет его по адресу.</li></ol>
-<blockquote>Вкусная пицца начинается с качественных ингредиентов.</blockquote>
-</section>{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}О компании — Тесто & Сыр{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">Наша философия</p><h1>О пиццерии «Тесто & Сыр»</h1><p>Небольшая учебная пиццерия, в которой мы показываем полный путь от каталога до заказа.</p></section>
+<section class="about-intro content-card"><img class="about-logo" src="{% static 'images/brand-mark.svg' %}" alt="Логотип Тесто и Сыр"><div><h2>Простые ингредиенты. Внимание к деталям.</h2><p>Мы готовим пиццу на заказ, следим за качеством ингредиентов и делаем меню понятным. Этот сайт — учебная модель веб-системы пиццерии, а не действующий платёжный сервис.</p><blockquote lang="ru">Хорошая пицца — это не секретный ингредиент. Это забота о каждом шаге.</blockquote></div></section>
+<section class="content-card"><h2>История по годам</h2><ol class="timeline"><li><time datetime="2022">2022</time><span>Идея небольшой пиццерии и первые рецепты.</span></li><li><time datetime="2023">2023</time><span>Формирование меню и выбор поставщиков.</span></li><li><time datetime="2024">2024</time><span>Запуск учебной системы каталога и заказов.</span></li><li><time datetime="2026">2026</time><span>Развитие сайта, новостей, отзывов и интерактивных функций.</span></li></ol></section>
+<section class="media-grid"><article class="content-card"><h2>Коротко о кухне</h2><video controls preload="metadata" poster="{% static 'images/video-poster.svg' %}"><source src="{% static 'media/kitchen-tour.mp4' %}" type="video/mp4">Ваш браузер не поддерживает видео.</video><p class="muted">Локальный демонстрационный видеоролик.</p></article><article class="content-card"><h2>Звуки пиццерии</h2><audio controls preload="metadata"><source src="{% static 'media/oven-tone.wav' %}" type="audio/wav">Ваш браузер не поддерживает аудио.</audio><p class="muted">Короткий тестовый аудиофрагмент.</p></article></section>
+<section class="content-card"><h2>Реквизиты учебного проекта</h2><dl class="requisites"><dt>Наименование</dt><dd>Учебная пиццерия «Тесто & Сыр»</dd><dt>Форма проекта</dt><dd>Демонстрационное веб-приложение Django</dd><dt>Валюта каталога</dt><dd>Белорусский рубль (BYN)</dd><dt>Контакт</dt><dd><a href="mailto:admin@pizzeria.example">admin@pizzeria.example</a></dd></dl></section>
+<section class="certificate content-card"><div class="certificate-inner"><p class="eyebrow">Свидетельство качества</p><h2>СЕРТИФИКАТ</h2><p>Настоящим подтверждается, что учебная пиццерия</p><h3>«Тесто & Сыр»</h3><p>демонстрирует учебную модель организации каталога, работы с отзывами и обработки заказов.</p><div class="certificate-sign"><span>Дата: <time datetime="2026-11-26">26.11.2026</time></span><span>Подпись: __________</span></div><span class="certificate-seal">T&S</span></div></section>
+{% endblock %}

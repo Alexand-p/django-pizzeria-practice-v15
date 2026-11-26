@@ -4,6 +4,13 @@ from .models import (
     Client,
     Courier,
     EmployeeProfile,
+    FAQEntry,
+    News,
+    Partner,
+    PromoCode,
+    Review,
+    StaffContact,
+    Vacancy,
     Order,
     OrderItem,
     Pizza,
@@ -131,24 +138,48 @@ class OrderItemAdmin(admin.ModelAdmin):
     list_filter = ("pizza",)
     search_fields = ("pizza__name", "order__client__first_name", "order__client__last_name")
     autocomplete_fields = ("order", "pizza")
-from .models import News, Review, PromoCode, Vacancy
+
 
 @admin.register(News)
 class NewsAdmin(admin.ModelAdmin):
-    list_display = ('title', 'published_at', 'is_published')
-    list_filter = ('is_published',)
-    search_fields = ('title', 'body')
+    list_display = ("title", "published_at", "is_published")
+    list_filter = ("is_published",)
+    search_fields = ("title", "summary", "body")
+
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('author', 'rating', 'created_at')
-    list_filter = ('rating',)
+    list_display = ("author", "rating", "created_at")
+    list_filter = ("rating",)
+
 
 @admin.register(PromoCode)
 class PromoCodeAdmin(admin.ModelAdmin):
-    list_display = ('code', 'discount_percent', 'active', 'expires_at')
-    list_filter = ('active',)
+    list_display = ("code", "discount_percent", "active", "expires_at")
+    list_filter = ("active",)
+
 
 @admin.register(Vacancy)
 class VacancyAdmin(admin.ModelAdmin):
-    list_display = ('title', 'is_active')
+    list_display = ("title", "is_active")
+
+
+@admin.register(FAQEntry)
+class FAQEntryAdmin(admin.ModelAdmin):
+    list_display = ("question", "created_at", "is_published")
+    list_filter = ("is_published",)
+    search_fields = ("question", "answer")
+
+
+@admin.register(StaffContact)
+class StaffContactAdmin(admin.ModelAdmin):
+    list_display = ("name", "position", "phone", "email", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name", "position", "email")
+
+
+@admin.register(Partner)
+class PartnerAdmin(admin.ModelAdmin):
+    list_display = ("name", "website", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name",)

@@ -1,12 +1,9 @@
-"""
-Main URL configuration for pizza_project.
-"""
+"""Main URL configuration for pizza_project."""
 
 from django.contrib import admin
 from django.urls import include, path
 
-
 urlpatterns = [
     path("admin/", admin.site.urls),
-        path("", include("pizzeria.urls")),
-        ]
+    path("", include("pizzeria.urls")),
+]

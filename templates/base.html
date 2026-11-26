@@ -1,76 +1,51 @@
 {% load static %}
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}Пиццерия{% endblock %}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Учебный сайт пиццерии: меню, новости, отзывы, акции, контакты">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Пиццерия «Тесто & Сыр»{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Учебный сайт пиццерии: каталог, новости, отзывы, акции и доставка.{% endblock %}">
+    <meta name="keywords" content="пиццерия, пицца, доставка, каталог, акции, промокоды">
+    <meta name="author" content="Учебный проект — вариант 15">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:title" content="{% block og_title %}Пиццерия «Тесто & Сыр»{% endblock %}">
+    <meta property="og:description" content="Свежая пицца, новости, акции и каталог.">
+    <meta property="og:image" content="{% static 'images/brand-mark.svg' %}">
+    <meta name="theme-color" content="#241b18">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Тесто & Сыр","servesCuisine":"Pizza","priceRange":"BYN","url":"{{ request.scheme }}://{{ request.get_host }}"}</script>
+    {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body itemscope itemtype="https://schema.org/Restaurant">
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="{% url 'home' %}" class="logo">Пиццерия</a>
-
-    <nav class="nav">
-    <a href="{% url 'home' %}">Главная</a>
-    <a href="{% url 'pizza_list' %}">Каталог</a>
-    <a href="{% url 'about' %}">О нас</a>
-    <a href="{% url 'news_list' %}">Новости</a>
-    <a href="{% url 'reviews' %}">Отзывы</a>
-    <a href="{% url 'promo_codes' %}">Акции</a>
-    <div class="nav-dropdown"><button type="button" class="nav-dropdown__toggle">Ещё</button><div class="nav-dropdown__menu">
-        <a href="{% url 'faq' %}">FAQ и словарь</a><a href="{% url 'contacts' %}">Контакты</a>
-        <a href="{% url 'vacancies' %}">Вакансии</a><a href="{% url 'privacy' %}">Конфиденциальность</a>
-        <a href="{% url 'demo' %}">HTML / JavaScript</a>
-    </div></div>
-    <a href="{% url 'time_info' %}">Дата/таймзона</a>
-
-    {% if user.is_authenticated %}
-        <a href="{% url 'employee_dashboard' %}">Кабинет</a>
-        <a href="{% url 'api_statistics' %}">API</a>
-
-        {% if user.is_superuser %}
-            <div class="nav-dropdown">
-                <button type="button" class="nav-dropdown__toggle">
-                    Управление
-                </button>
-
-                <div class="nav-dropdown__menu">
-                    <a href="{% url 'pizza_manage_list' %}">CRUD пицц</a>
-                    <a href="{% url 'client_manage_list' %}">CRUD клиентов</a>
-                    <a href="{% url 'courier_manage_list' %}">CRUD курьеров</a>
-                    <a href="{% url 'statistics_dashboard' %}">Статистика</a>
-                    <a href="/admin/">Админ-панель</a>
-                </div>
-            </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'logout' %}" class="logout-form">
-            {% csrf_token %}
-            <button type="submit">Выйти</button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}">Вход</a>
-        <a href="{% url 'register' %}">Регистрация</a>
-    {% endif %}
-</nav>
+        <a href="{% url 'home' %}" class="logo" aria-label="Тесто и Сыр — главная" itemprop="url"><img src="{% static 'images/brand-mark.svg' %}" alt="" width="46" height="46" itemprop="logo"><span itemprop="name">Тесто <i>&</i> Сыр</span></a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a href="{% url 'home' %}">Главная</a><a href="{% url 'pizza_list' %}">Каталог</a><a href="{% url 'about' %}">О нас</a><a href="{% url 'news_list' %}">Новости</a><a href="{% url 'reviews' %}">Отзывы</a><a href="{% url 'promo_codes' %}">Акции</a>
+            <div class="nav-dropdown"><button type="button" class="nav-dropdown__toggle" aria-expanded="false">Ещё ▾</button><div class="nav-dropdown__menu"><a href="{% url 'faq' %}">FAQ и словарь</a><a href="{% url 'contacts' %}">Контакты</a><a href="{% url 'vacancies' %}">Вакансии</a><a href="{% url 'privacy' %}">Конфиденциальность</a><a href="{% url 'demo' %}">HTML / JavaScript</a></div></div>
+            <a href="{% url 'cart' %}" class="cart-link">Корзина</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'employee_dashboard' %}">Кабинет</a>
+                {% if user.is_superuser %}<div class="nav-dropdown"><button type="button" class="nav-dropdown__toggle">Управление ▾</button><div class="nav-dropdown__menu"><a href="{% url 'pizza_manage_list' %}">CRUD пицц</a><a href="{% url 'client_manage_list' %}">CRUD клиентов</a><a href="{% url 'courier_manage_list' %}">CRUD курьеров</a><a href="{% url 'statistics_dashboard' %}">Статистика</a><a href="/admin/">Админ-панель</a></div></div>{% endif %}
+                <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">Выйти</button></form>
+            {% else %}<a href="{% url 'login' %}">Вход</a><a href="{% url 'register' %}">Регистрация</a>{% endif %}
+        </nav>
     </div>
 </header>
-
-<div class="accessibility-tools"><button type="button" id="font-plus">А+</button><button type="button" id="font-minus">А−</button><button type="button" id="theme-toggle">Тема</button></div>
-<main class="container">
-    {% block content %}{% endblock %}
-</main>
-
-<footer class="site-footer">
-    <div class="container">
-        <p>Учебный проект Django. Вариант 15 — Пиццерия. <a href="{% url 'privacy' %}">Политика конфиденциальности</a></p>
-    </div>
-</footer>
+<div class="site-countdown" id="site-countdown" aria-live="polite">Сессия демонстрации: <strong id="countdown-value">60:00</strong></div>
+<div class="accessibility-tools" aria-label="Настройки отображения"><button type="button" id="font-plus" aria-label="Увеличить шрифт">А+</button><button type="button" id="font-minus" aria-label="Уменьшить шрифт">А−</button><button type="button" id="theme-toggle">Тема</button><a href="{% url 'demo' %}#appearance">Настроить цвета</a></div>
+{% if messages %}<div class="container message-stack" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+<main id="main-content" class="container">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="container footer-inner"><p>Учебный проект Django · Вариант 15 · Пиццерия «Тесто & Сыр»</p><nav aria-label="Дополнительная навигация"><a href="{% url 'privacy' %}">Политика конфиденциальности</a><a href="{% url 'contacts' %}">Контакты</a><a href="{% url 'demo' %}">Демонстрация требований</a></nav></div></footer>
 <script src="{% static 'js/site.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

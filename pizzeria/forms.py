@@ -261,3 +261,21 @@ class ReviewForm(forms.ModelForm):
         model = Review
         fields = ['rating', 'text']
         widgets = {'text': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Расскажите о заказе'})}
+
+
+class CheckoutForm(forms.ModelForm):
+    payment_method = forms.ChoiceField(
+        label="Демонстрационный способ оплаты",
+        choices=[("cash", "Наличными курьеру (демо)"), ("card_demo", "Банковская карта (только демонстрация)")],
+        initial="cash",
+    )
+
+    class Meta:
+        model = Client
+        fields = ["first_name", "last_name", "birth_date", "phone", "email", "address"]
+        widgets = {
+            "birth_date": forms.DateInput(attrs={"type": "date", "required": True}),
+            "phone": forms.TextInput(attrs={"placeholder": "+375 (29) 123-45-67", "pattern": r"\+375 \((25|29|33|44)\) [0-9]{3}-[0-9]{2}-[0-9]{2}"}),
+            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
+            "address": forms.TextInput(attrs={"placeholder": "Город, улица, дом, квартира"}),
+        }
