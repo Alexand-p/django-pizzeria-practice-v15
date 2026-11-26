@@ -9,6 +9,18 @@ from . import views
 
 
 urlpatterns = [
+    path('about/', views.about, name='about'),
+    path('news/', views.news_list, name='news_list'),
+    path('news/<int:pk>/', views.news_detail, name='news_detail'),
+    path('faq/', views.faq, name='faq'),
+    path('contacts/', views.contacts, name='contacts'),
+    path('privacy/', views.privacy, name='privacy'),
+    path('vacancies/', views.vacancies, name='vacancies'),
+    path('reviews/', views.reviews, name='reviews'),
+    path('promos/', views.promo_codes, name='promo_codes'),
+    path('promos/check/', views.check_promo, name='check_promo'),
+    path('demo/', views.demo, name='demo'),
+
     path("", views.home, name="home"),
 
     path("pizzas/", views.pizza_list, name="pizza_list"),

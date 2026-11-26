@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}JavaScript и HTML{% endblock %}
+{% block content %}<h1>Демонстрация HTML и JavaScript</h1>
+<section class="content-card reveal"><h2>Возраст</h2><label for="birth-date">Дата рождения</label><input id="birth-date" type="date"><button id="age-check" type="button">Проверить 18+</button><output id="age-result" aria-live="polite"></output></section>
+<section class="content-card reveal"><h2>Матрица и транспонирование</h2><label for="matrix-size">Размер (2–8)</label><input type="number" id="matrix-size" min="2" max="8" value="3"><button type="button" id="matrix-create">Создать</button><button type="button" id="matrix-transpose">Транспонировать</button><div id="matrix-result"></div></section>
+<section class="content-card reveal"><h2>Вариант 15: самая поздняя дата</h2><p>Ассоциативный массив с датами событий:</p><pre id="dates-source"></pre><button type="button" id="dates-find">Найти самую позднюю</button><output id="dates-result"></output></section>
+<section class="content-card reveal"><h2>Классы, наследование, декоратор</h2><button type="button" id="oop-show">Показать пример</button><pre id="oop-result"></pre></section>
+<section class="content-card reveal"><h2>Семантические теги HTML</h2><p>Выделение текста: <mark>акция</mark>, <abbr title="HyperText Markup Language">HTML</abbr>, <code>const pizza = 'Маргарита'</code>.</p><p>Дата: <time datetime="2026-11-26">26 ноября 2026</time>. Прогресс: <progress value="75" max="100">75%</progress>. Оценка: <meter min="0" max="5" value="4">4/5</meter>.</p><details><summary>Дополнительные сведения</summary><p>Браузер поддерживает раскрывающийся элемент без JavaScript.</p></details></section>
+{% endblock %}

@@ -19,6 +19,12 @@
     </div>
 </section>
 
+<section class="content-card reveal" aria-label="Рекламные предложения">
+<h2>Наши предложения</h2><div class="banner" id="banner"><strong id="banner-title">Свежая пицца каждый день</strong><p id="banner-text">Выбирайте любимые вкусы из каталога.</p></div>
+<div class="banner-controls"><button id="banner-prev" type="button">Назад</button><button id="banner-next" type="button">Вперёд</button><label>Интервал, сек. <input type="number" id="banner-interval" min="2" max="30" value="5"></label></div>
+</section>
+<section class="content-card reveal"><h2>Последняя новость</h2>{% if latest_news %}<h3><a href="{% url 'news_detail' latest_news.pk %}">{{ latest_news.title }}</a></h3><p>{{ latest_news.body|truncatewords:25 }}</p>{% else %}<p>Новости скоро появятся.</p>{% endif %}</section>
+<section class="content-card reveal"><h2>Партнёры</h2><div class="partners"><span>Фермерские продукты</span><span>Служба доставки</span><span>Поставщики ингредиентов</span></div></section>
 <section class="external-api-grid">
     <article class="content-card api-card">
         <h2>Курсы валют</h2>

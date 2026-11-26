@@ -27,6 +27,7 @@ def home(request):
     context = {
         "currency_data": currency_data,
         "holidays_data": holidays_data,
+        "latest_news": News.objects.filter(is_published=True).first(),
     }
 
     return render(request, "pizzeria/home.html", context)
@@ -545,3 +546,76 @@ def courier_delete(request, pk):
             "cancel_url": "courier_manage_list",
         },
     )
+from .models import News, Review, PromoCode, Vacancy
+from .forms import ReviewForm
+from django.db.models import Avg
+
+
+def about(request):
+    return render(request, 'pizzeria/about.html')
+
+
+def news_list(request):
+    return render(request, 'pizzeria/news_list.html', {'news': News.objects.filter(is_published=True)})
+
+
+def news_detail(request, pk):
+    article = get_object_or_404(News, pk=pk, is_published=True)
+    return render(request, 'pizzeria/news_detail.html', {'article': article})
+
+
+def faq(request):
+    return render(request, 'pizzeria/faq.html')
+
+
+def contacts(request):
+    return render(request, 'pizzeria/contacts.html')
+
+
+def privacy(request):
+    return render(request, 'pizzeria/privacy.html')
+
+
+def vacancies(request):
+    return render(request, 'pizzeria/vacancies.html', {'vacancies': Vacancy.objects.filter(is_active=True)})
+
+
+def reviews(request):
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('login')
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.author = request.user
+            review.save()
+            messages.success(request, 'Отзыв опубликован.')
+            return redirect('reviews')
+    else:
+        form = ReviewForm()
+    return render(request, 'pizzeria/reviews.html', {
+        'reviews': Review.objects.select_related('author'),
+        'avg_rating': Review.objects.aggregate(avg=Avg('rating'))['avg'],
+        'form': form,
+    })
+
+
+def promo_codes(request):
+    today = timezone.localdate()
+    promos = PromoCode.objects.filter(active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today))
+    return render(request, 'pizzeria/promo_codes.html', {'promos': promos})
+
+
+def check_promo(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Метод не поддерживается'}, status=405)
+    code = request.POST.get('code', '').strip()
+    today = timezone.localdate()
+    promo = PromoCode.objects.filter(code__iexact=code, active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gte=today)).first()
+    if promo is None:
+        return JsonResponse({'valid': False, 'message': 'Промокод не найден или истёк.'})
+    return JsonResponse({'valid': True, 'discount': promo.discount_percent, 'message': promo.description})
+
+
+def demo(request):
+    return render(request, 'pizzeria/demo.html')

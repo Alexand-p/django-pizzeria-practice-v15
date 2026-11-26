@@ -584,3 +584,34 @@ th {
         right: auto;
     }
 }
+/* Дополнения для информационных страниц и интерактивных заданий */
+.site-header { position: sticky; top: 0; z-index: 30; }
+.nav { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.accessibility-tools { display: flex; gap: .5rem; justify-content: flex-end; max-width: 1150px; margin: .7rem auto; padding: 0 1rem; }
+.accessibility-tools button, .banner-controls button { padding: .4rem .7rem; cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.content-card { margin: 1rem 0; transition: transform .2s ease, box-shadow .2s ease; }
+.content-card:hover { transform: translateY(-2px); }
+.selected-card { outline: 2px solid #d47938; }
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.banner { padding: 1.5rem; border-radius: 12px; background: linear-gradient(110deg, #f5c18c, #fce9d8); color: #43210b; }
+.banner strong { font-size: 1.4rem; }
+.banner-controls { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .7rem; align-items: center; }
+.banner-controls input { max-width: 4.5rem; }
+.partners { display: flex; gap: 1rem; flex-wrap: wrap; }
+.partners span { padding: 1rem; border: 1px dashed #ac7658; border-radius: .5rem; }
+.article-body { line-height: 1.8; }
+details { padding: .7rem; border-bottom: 1px solid #ddd; }
+details summary { cursor: pointer; font-weight: bold; }
+#matrix-result table { border-collapse: collapse; margin-top: 1rem; }
+#matrix-result td { border: 1px solid #aaa; padding: .75rem; text-align: center; }
+#matrix-result .even { background: #e6f6f0; color: #134d2e; }
+#matrix-result .odd { background: #fff2df; color: #6b3b09; }
+#promo-result, #age-result, #dates-result { display: block; margin-top: .7rem; font-weight: bold; }
+.dark-theme { background: #1b1b22; color: #ececf2; }
+.dark-theme .content-card { background: #292932; color: #f4f4f5; }
+.dark-theme .site-header, .dark-theme .site-footer { background: #22232d; }
+.dark-theme a { color: #efab71; }
+@media (max-width: 720px) { .nav { gap: .35rem; } .nav a { font-size: .9rem; } .cards { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .reveal, .content-card { transition: none; transform: none; opacity: 1; } }

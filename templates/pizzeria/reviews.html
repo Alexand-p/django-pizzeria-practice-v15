@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Отзывы{% endblock %}
+{% block content %}<h1>Отзывы посетителей</h1><p>Средняя оценка: <strong>{% if avg_rating %}{{ avg_rating|floatformat:1 }}/5{% else %}пока нет оценок{% endif %}</strong></p>
+{% if user.is_authenticated %}<section class="content-card"><h2>Оставить отзыв</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Опубликовать</button></form></section>{% else %}<p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить отзыв.</p>{% endif %}
+<div class="cards">{% for item in reviews %}<article class="content-card"><h3>{{ item.author.username }} — {{ item.rating }}/5</h3><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y' }}</time><p>{{ item.text|linebreaksbr }}</p></article>{% empty %}<p>Отзывов пока нет.</p>{% endfor %}</div>{% endblock %}

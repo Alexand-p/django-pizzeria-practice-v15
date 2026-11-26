@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}{{ article.title }}{% endblock %}
+{% block content %}<article class="content-card"><header><h1>{{ article.title }}</h1><time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:'d.m.Y' }}</time></header><p class="article-body">{{ article.body|linebreaks }}</p><a href="{% url 'news_list' %}">Все новости</a></article>{% endblock %}

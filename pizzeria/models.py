@@ -272,3 +272,59 @@ class OrderItem(models.Model):
     @property
     def total_price(self):
         return self.quantity * self.price_at_sale
+class News(models.Model):
+    title = models.CharField('Заголовок', max_length=180)
+    body = models.TextField('Текст новости')
+    published_at = models.DateTimeField('Дата публикации', default=timezone.now)
+    is_published = models.BooleanField('Опубликована', default=True)
+
+    class Meta:
+        ordering = ['-published_at']
+        verbose_name = 'Новость'
+        verbose_name_plural = 'Новости'
+
+    def __str__(self):
+        return self.title
+
+
+class Review(models.Model):
+    author = models.ForeignKey(User, verbose_name='Автор', on_delete=models.CASCADE)
+    text = models.TextField('Текст отзыва')
+    rating = models.PositiveSmallIntegerField('Оценка', choices=[(i, str(i)) for i in range(1, 6)])
+    created_at = models.DateTimeField('Создан', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Отзыв'
+        verbose_name_plural = 'Отзывы'
+
+    def __str__(self):
+        return f'{self.author}: {self.rating}/5'
+
+
+class PromoCode(models.Model):
+    code = models.CharField('Код', max_length=30, unique=True)
+    description = models.CharField('Описание', max_length=255)
+    discount_percent = models.PositiveSmallIntegerField('Скидка, %', validators=[MinValueValidator(1)])
+    active = models.BooleanField('Активен', default=True)
+    expires_at = models.DateField('Действует до', null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Промокод'
+        verbose_name_plural = 'Промокоды'
+
+    def __str__(self):
+        return self.code
+
+
+class Vacancy(models.Model):
+    title = models.CharField('Должность', max_length=150)
+    description = models.TextField('Описание')
+    is_active = models.BooleanField('Активна', default=True)
+
+    class Meta:
+        verbose_name = 'Вакансия'
+        verbose_name_plural = 'Вакансии'
+
+    def __str__(self):
+        return self.title
