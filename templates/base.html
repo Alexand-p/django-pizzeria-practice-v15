@@ -20,6 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/polish.css' %}">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Тесто & Сыр","servesCuisine":"Pizza","priceRange":"BYN","url":"{{ request.scheme }}://{{ request.get_host }}"}</script>
     {% block extra_head %}{% endblock %}
 </head>
@@ -28,7 +29,8 @@
 <header class="site-header">
     <div class="container header-inner">
         <a href="{% url 'home' %}" class="logo" aria-label="Тесто и Сыр — главная" itemprop="url"><img src="{% static 'images/brand-mark.svg' %}" alt="" width="46" height="46" itemprop="logo"><span itemprop="name">Тесто <i>&</i> Сыр</span></a>
-        <nav class="nav" aria-label="Основная навигация">
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="nav-toggle__icon" aria-hidden="true">☰</span> Меню</button>
+        <nav class="nav" id="primary-nav" aria-label="Основная навигация">
             <a href="{% url 'home' %}">Главная</a><a href="{% url 'pizza_list' %}">Каталог</a><a href="{% url 'about' %}">О нас</a><a href="{% url 'news_list' %}">Новости</a><a href="{% url 'reviews' %}">Отзывы</a><a href="{% url 'promo_codes' %}">Акции</a>
             <div class="nav-dropdown"><button type="button" class="nav-dropdown__toggle" aria-expanded="false">Ещё ▾</button><div class="nav-dropdown__menu"><a href="{% url 'faq' %}">FAQ и словарь</a><a href="{% url 'contacts' %}">Контакты</a><a href="{% url 'vacancies' %}">Вакансии</a><a href="{% url 'privacy' %}">Конфиденциальность</a><a href="{% url 'demo' %}">HTML / JavaScript</a></div></div>
             <a href="{% url 'cart' %}" class="cart-link">Корзина</a>

@@ -3,6 +3,32 @@
   const $ = (id) => document.getElementById(id);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+  // Mobile navigation is progressively enhanced; without JS it stays visible.
+  document.documentElement.classList.add('js-ready');
+  const navToggle = $('nav-toggle');
+  const primaryNav = $('primary-nav');
+  if (navToggle && primaryNav) {
+    const closeNav = () => {
+      primaryNav.classList.remove('nav--open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.querySelector('.nav-toggle__icon').textContent = '☰';
+    };
+    navToggle.addEventListener('click', () => {
+      const open = primaryNav.classList.toggle('nav--open');
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.querySelector('.nav-toggle__icon').textContent = open ? '✕' : '☰';
+    });
+    primaryNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeNav();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeNav();
+    });
+    window.matchMedia('(min-width: 1051px)').addEventListener('change', (event) => {
+      if (event.matches) closeNav();
+    });
+  }
+
   // Persisted accessibility preferences.
   const root = document.documentElement;
   const storedSize = clamp(Number(localStorage.getItem('fontScale')) || 100, 85, 140);

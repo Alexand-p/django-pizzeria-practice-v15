@@ -20,10 +20,7 @@ mkdir -p "$BACKUP"
 echo "Backup: $BACKUP"
 
 # Keep the PythonAnywhere-specific settings.py. This release does not edit it.
-# Reset only a locally modified requirements file after backing it up.
-if ! git diff --quiet HEAD -- requirements.txt; then
-    git restore --source=HEAD --staged --worktree -- requirements.txt
-fi
+# Preserve server-specific requirements and settings; no automatic restore/reset.
 
 git fetch origin
 git merge-base --is-ancestor HEAD origin/main || {
@@ -38,8 +35,8 @@ python -m pip install -r requirements.txt
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py migrate --noinput
-python manage.py test pizzeria
 python manage.py collectstatic --noinput
+python manage.py test pizzeria
 
 touch "$WSGI"
 echo "Deployment steps completed. Verify the website in a browser."
